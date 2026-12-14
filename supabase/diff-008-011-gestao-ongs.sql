@@ -382,6 +382,12 @@ begin
  for update of r;
  if not found or v_intent<>'adoption' then raise exception 'Solicitação não encontrada'; end if;
  if v_old in ('completed','cancelled','rejected') then raise exception 'Solicitação encerrada'; end if;
+ if v_old=p_status then return; end if;
+ if (v_old='approved' and p_status not in ('rejected','cancelled'))
+    or (v_old='pending' and p_status not in ('in_review','approved','rejected','cancelled'))
+    or (v_old='in_review' and p_status not in ('approved','rejected','cancelled')) then
+   raise exception 'Transição de status não permitida';
+ end if;
  update public.adoption_requests set status=p_status where id=p_request_id;
  insert into public.caonect_org_events(organization_id,actor_id,event_type,item_id)
  values(p_organization_id,auth.uid(),'adoption_status_changed',p_request_id);
