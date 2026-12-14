@@ -103,7 +103,7 @@
 @media print{
  .header,.bottom-nav,.app>footer,.org-tabs,.org-toolbar,.org-select-row,.org-export,.org-notice,.org-error,.org-heading,.org-chart-panel,.org-footer-note{display:none!important}
  .app,.app>main,.org-management{display:block!important;overflow:visible!important;min-height:0!important}
- .org-management>.org-panel:not(.org-impact){display:none!important}
+ .org-management>.org-panel:not(.org-impact),.org-management>.org-kpis,.org-management>.org-metrics{display:none!important}
  .org-management .org-impact{display:block!important;border:0!important;padding:0!important;margin:0!important}
  .org-impact-stats{grid-template-columns:repeat(4,1fr)!important}
  .org-table-wrap{overflow:visible!important}
