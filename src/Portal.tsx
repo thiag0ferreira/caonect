@@ -3,6 +3,7 @@ import { supabase, isBackendReady, type PetListing } from './supabase'
 import type { User } from '@supabase/supabase-js'
 import { Heart, ShieldCheck, LogIn, LogOut, Plus, PawPrint, Building2, UserRound, ImagePlus, Trash2, Pencil, MapPin, Save, X, MailCheck, Mail, ArrowRight, CheckCircle2, Instagram } from 'lucide-react'
 import './portal.css'
+import MyAreaOverview,{type MyAreaDestination} from './MyAreaOverview'
 import ShareAdoptionPoster from './ShareAdoptionPoster'
 import {isPetShareable} from './adoptionSharing'
 import {RAS} from './dfRegions'
@@ -14,9 +15,9 @@ type Profile={id:string;display_name:string;role:Role;city:string;district:strin
 const blank={name:'',animal_category:'Cachorros',species:'Cachorro',scientific_name:'',legal_origin_notes:'',size:'Médio',age_label:'',city:DEFAULT_CITY as string,district:'',neighborhood:'',color:'',breed:'Sem raça definida (SRD)',description:''}
 const traits=['Dócil','Tranquilo','Ativo','Afetuoso','Curioso','Explorador','Tímido','Brincalhão','Sociável','Independente','Bagunceiro','Bravo','Territorial','Agitado','Medroso','Assustado','Desconfiado','Ciumento','Teimoso','Protetor','Carente','Fujão','Reativo com outros animais','Não gosta de crianças','Precisa de espaço']
 const colors=['Preto','Cinza','Branco','Chocolate','Creme','Fulvo','Mogno','Dourado','Caramelo','Rajado']
-type Props={onPublished?:()=>void}
+type Props={onPublished?:()=>void;onNavigate:(page:MyAreaDestination)=>void}
 
-export default function Portal({onPublished}:Props){
+export default function Portal({onPublished,onNavigate}:Props){
  const [user,setUser]=useState<User|null>(null)
  const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false)
@@ -214,13 +215,20 @@ export default function Portal({onPublished}:Props){
    </div>
   </div>}
   {user&&<div className="portal-dashboard">
-   <div className="dashboard-head"><div className="profile-avatar"><UserRound size={27}/></div><div><h2>Olá, {profile?.display_name||user.email}!</h2><p>{profile?.role==='ngo'?'ONG':profile?.role==='protector'?'Protetor independente':'Adotante'} {profile?.district?'· '+profile.district:''}</p></div><div className="profile-actions"><button className="secondary" onClick={()=>setEditingProfile(v=>!v)}><Pencil size={16}/> {editingProfile?'Fechar edição':'Editar perfil'}</button><button className="secondary" onClick={signOut}>Sair <LogOut size={16}/></button></div></div>
-   {editingProfile&&profile&&<form className="portal-panel portal-form profile-edit" onSubmit={saveProfile}><h3>Editar minhas informações</h3><label>Nome ou nome da ONG<input required maxLength={100} value={profileFields.display_name} onChange={e=>setProfileFields({...profileFields,display_name:e.target.value})}/></label><div className="portal-two"><label>Cidade *<select required value={profileFields.city} onChange={e=>setProfileFields({...profileFields,city:e.target.value,district:'',neighborhood:''})}>{SUPPORTED_CITIES.map(c=><option key={c.city} value={c.city}>{c.label}</option>)}</select></label><label>{districtLabel(profileFields.city)}{profileFields.city==='Brasília'?<select required value={profileFields.district} onChange={e=>setProfileFields({...profileFields,district:e.target.value})}><option value="">Selecione sua RA</option>{RAS.map(ra=><option key={ra} value={ra}>{ra}</option>)}</select>:<><input required maxLength={80} value={profileFields.district} onChange={e=>setProfileFields({...profileFields,district:e.target.value})} list="caonect-fernandopolis-profile" placeholder="Selecione ou digite outro bairro"/><datalist id="caonect-fernandopolis-profile">{FERNANDOPOLIS_AREAS.map(area=><option key={area} value={area}/>)}</datalist></> }</label></div><label>{neighborhoodLabel(profileFields.city)}<input maxLength={80} placeholder="Ex.: Ceilândia Sul" value={profileFields.neighborhood} onChange={e=>setProfileFields({...profileFields,neighborhood:e.target.value})}/></label><label>Telefone (opcional, privado)<input type="tel" maxLength={25} value={profileFields.phone} onChange={e=>setProfileFields({...profileFields,phone:e.target.value})} placeholder="(61) 99999-9999"/></label><small>Seu telefone não é exibido publicamente. Alterações de e-mail e senha são gerenciadas pela autenticação.</small><button disabled={busy} className="primary"><Save size={17}/> Salvar alterações</button></form>}
-   {profile?.role==='adopter'&&<div className="portal-alert"><Heart/><div><strong>Seu perfil de adotante está pronto.</strong><p>Encontre um pet em Explorar. As solicitações reais e o acompanhamento serão conectados na próxima etapa.</p></div></div>}
+   {profile&&<MyAreaOverview
+    userId={user.id}
+    profile={profile}
+    pets={pets}
+    onNavigate={onNavigate}
+    onEditProfile={()=>{setEditingProfile(v=>!v);setTimeout(()=>document.getElementById('profile-edit-form')?.scrollIntoView({behavior:'smooth',block:'nearest'}),40)}}
+    onSignOut={()=>void signOut()}
+    onAddPet={()=>{startNewPet();setTimeout(()=>document.getElementById('pet-form')?.scrollIntoView({behavior:'smooth',block:'start'}),40)}}
+    onManagePets={()=>document.getElementById('meus-animais')?.scrollIntoView({behavior:'smooth',block:'start'})}
+   />}
+   {editingProfile&&profile&&<form id="profile-edit-form" className="portal-panel portal-form profile-edit" onSubmit={saveProfile}><h3>Editar minhas informações</h3><label>Nome ou nome da ONG<input required maxLength={100} value={profileFields.display_name} onChange={e=>setProfileFields({...profileFields,display_name:e.target.value})}/></label><div className="portal-two"><label>Cidade *<select required value={profileFields.city} onChange={e=>setProfileFields({...profileFields,city:e.target.value,district:'',neighborhood:''})}>{SUPPORTED_CITIES.map(c=><option key={c.city} value={c.city}>{c.label}</option>)}</select></label><label>{districtLabel(profileFields.city)}{profileFields.city==='Brasília'?<select required value={profileFields.district} onChange={e=>setProfileFields({...profileFields,district:e.target.value})}><option value="">Selecione sua RA</option>{RAS.map(ra=><option key={ra} value={ra}>{ra}</option>)}</select>:<><input required maxLength={80} value={profileFields.district} onChange={e=>setProfileFields({...profileFields,district:e.target.value})} list="caonect-fernandopolis-profile" placeholder="Selecione ou digite outro bairro"/><datalist id="caonect-fernandopolis-profile">{FERNANDOPOLIS_AREAS.map(area=><option key={area} value={area}/>)}</datalist></> }</label></div><label>{neighborhoodLabel(profileFields.city)}<input maxLength={80} placeholder="Ex.: Ceilândia Sul" value={profileFields.neighborhood} onChange={e=>setProfileFields({...profileFields,neighborhood:e.target.value})}/></label><label>Telefone (opcional, privado)<input type="tel" maxLength={25} value={profileFields.phone} onChange={e=>setProfileFields({...profileFields,phone:e.target.value})} placeholder="(61) 99999-9999"/></label><small>Seu telefone não é exibido publicamente. Alterações de e-mail e senha são gerenciadas pela autenticação.</small><button disabled={busy} className="primary"><Save size={17}/> Salvar alterações</button></form>}
    {!profile&&<div className="portal-alert">Estamos preparando seu perfil. Se acabou de confirmar o e-mail, atualize esta página.</div>}
    {profile&&profile.role!=='adopter'&&<>
-    <div className="dashboard-stats"><div><strong>{pets.length}</strong><span>Pets cadastrados</span></div><div><strong>{pets.filter(p=>p.status==='available').length}</strong><span>Disponíveis</span></div><div><strong>{pets.filter(p=>p.status==='adopted').length}</strong><span>Adotados</span></div></div>
-    <div className="dashboard-toolbar"><h2>Meus animais</h2><button className="primary" onClick={()=>showForm?setShowForm(false):startNewPet()}>{showForm?'Fechar formulário':'Cadastrar pet'} <Plus size={17}/></button></div>
+    <div id="meus-animais" className="dashboard-toolbar"><h2>Meus animais</h2><button className="primary" onClick={()=>showForm?setShowForm(false):startNewPet()}>{showForm?'Fechar formulário':'Cadastrar pet'} <Plus size={17}/></button></div>
     {showForm&&<form id="pet-form" className="portal-panel portal-form pet-form" onSubmit={publish}>
      <h3>{editingPet?'Editar informações do pet':'Vamos apresentar esse novo amigo?'}</h3>
      <div className="portal-two"><label>Nome do pet *<input required maxLength={70} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Idade aproximada *<input required maxLength={50} placeholder="Ex.: 2 anos" value={form.age_label} onChange={e=>setForm({...form,age_label:e.target.value})}/></label></div>
