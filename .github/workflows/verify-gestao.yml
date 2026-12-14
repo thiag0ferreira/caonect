@@ -1,0 +1,22 @@
+name: Verificar Cãonect Gestão
+on:
+  pull_request:
+  push:
+    branches:
+      - feat/caonect-gestao-ongs
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Compilar e validar TypeScript
+        run: npm run build
