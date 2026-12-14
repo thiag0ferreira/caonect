@@ -96,6 +96,10 @@
  .org-panel{padding:16px}
  .org-impact-stats strong{font-size:22px}
 }
+.org-stage{display:grid;gap:7px;min-width:200px;margin-top:11px;border-top:1px solid #e4ece5;padding-top:10px}
+.org-stage label{display:grid;gap:4px;font-size:10px;font-weight:700;color:#567565}
+.org-stage textarea{width:100%;resize:vertical;font:inherit;color:#2d4940;border:1px solid #d5e2d9;border-radius:8px;padding:8px}
+.org-stage button{font-size:11px;padding:8px 10px}
 @media print{
  .header,.bottom-nav,.app>footer,.org-tabs,.org-toolbar,.org-select-row,.org-export,.org-notice,.org-error,.org-heading,.org-chart-panel,.org-footer-note{display:none!important}
  .app,.app>main,.org-management{display:block!important;overflow:visible!important;min-height:0!important}
