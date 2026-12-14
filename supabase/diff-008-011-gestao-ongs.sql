@@ -332,7 +332,7 @@ create or replace function public.caonect_org_set_case_stage(
  p_organization_id uuid,p_request_id uuid,p_stage text,p_note text default ''
 )
 returns void language plpgsql security definer set search_path=''
-as $
+as $$
 declare v_status text;
 begin
  if p_stage not in ('screening','interview','visit','waiting','followup_7d','followup_30d','followup_90d','followup_done') then
@@ -361,7 +361,7 @@ begin
  if not found then raise exception 'Vínculo institucional inconsistente'; end if;
  insert into public.caonect_org_events(organization_id,actor_id,event_type,item_id)
  values(p_organization_id,auth.uid(),'case_stage_changed',p_request_id);
-end $;
+end $$;
 
 create or replace function public.caonect_org_set_request_status(
  p_organization_id uuid,p_request_id uuid,p_status text
