@@ -44,6 +44,17 @@ create table if not exists public.caonect_org_events (
 );
 create index if not exists caonect_org_events_org_idx on public.caonect_org_events(organization_id,occurred_at desc);
 
+-- DIFF 010: etapas internas do funil, separadas do status oficial de adoção.
+create table if not exists public.caonect_org_case_stages (
+ request_id uuid primary key references public.adoption_requests(id) on delete cascade,
+ organization_id uuid not null references public.caonect_organizations(id) on delete cascade,
+ stage text not null check (stage in ('screening','interview','visit','waiting','followup_7d','followup_30d','followup_90d','followup_done')),
+ internal_note text not null default '' check (length(internal_note)<=1500),
+ updated_by uuid references public.profiles(id) on delete set null,
+ updated_at timestamptz not null default now()
+);
+create index if not exists caonect_org_cases_org_idx on public.caonect_org_case_stages(organization_id,updated_at desc);
+
 alter table public.pets add column if not exists organization_id uuid references public.caonect_organizations(id) on delete set null;
 create index if not exists caonect_pets_organization_idx on public.pets(organization_id,created_at desc);
 
@@ -51,7 +62,8 @@ alter table public.caonect_organizations enable row level security;
 alter table public.caonect_org_members enable row level security;
 alter table public.caonect_org_invites enable row level security;
 alter table public.caonect_org_events enable row level security;
-revoke all on public.caonect_organizations,public.caonect_org_members,public.caonect_org_invites,public.caonect_org_events from public,anon,authenticated;
+alter table public.caonect_org_case_stages enable row level security;
+revoke all on public.caonect_organizations,public.caonect_org_members,public.caonect_org_invites,public.caonect_org_events,public.caonect_org_case_stages from public,anon,authenticated;
 -- Os RPCs SECURITY DEFINER, com search_path vazio, são a única interface institucional.
 
 create or replace function public.caonect_org_guard_pet()
@@ -282,9 +294,10 @@ begin
       order by p.created_at desc limit 200) q;
    select coalesce(jsonb_agg(to_jsonb(q) order by q.created_at desc),'[]'::jsonb) into v_requests
    from (select r.id,r.pet_id,p.name as pet_name,pr.display_name as applicant_name,
-     r.status,r.intent,r.created_at,r.completed_at,
+     r.status,r.intent,r.created_at,r.completed_at,c.stage,c.internal_note,c.updated_at as stage_updated_at,
      exists(select 1 from public.adoption_questionnaires a where a.request_id=r.id) as has_questionnaire
      from public.adoption_requests r join public.pets p on p.id=r.pet_id
+     left join public.caonect_org_case_stages c on c.request_id=r.id and c.organization_id=p_organization_id
      left join public.profiles pr on pr.id=r.adopter_id
      where p.organization_id=p_organization_id and r.intent='adoption'
      order by r.created_at desc limit 200) q;
@@ -314,6 +327,41 @@ begin
 end $$;
 
 -- DIFF 010: controle do funil de adoção pela equipe da instituição.
+create or replace function public.caonect_org_set_case_stage(
+ p_organization_id uuid,p_request_id uuid,p_stage text,p_note text default ''
+)
+returns void language plpgsql security definer set search_path=''
+as $
+declare v_status text;
+begin
+ if p_stage not in ('screening','interview','visit','waiting','followup_7d','followup_30d','followup_90d','followup_done') then
+   raise exception 'Etapa de acompanhamento inválida';
+ end if;
+ if p_note is null or length(p_note)>1500 then raise exception 'Observação excede o limite de 1500 caracteres'; end if;
+ if not exists(select 1 from public.caonect_org_members where organization_id=p_organization_id
+ and user_id=auth.uid() and active and role in ('manager','editor')) then
+   raise exception 'Acesso restrito' using errcode='42501';
+ end if;
+ select r.status into v_status from public.adoption_requests r
+ join public.pets p on p.id=r.pet_id
+ where r.id=p_request_id and p.organization_id=p_organization_id and r.intent='adoption';
+ if not found or v_status in ('rejected','cancelled') then raise exception 'Solicitação não disponível'; end if;
+ if p_stage like 'followup_%' and v_status<>'completed' then
+   raise exception 'Pós-adoção somente após a conclusão';
+ end if;
+ if p_stage not like 'followup_%' and v_status='completed' then
+   raise exception 'Adoção concluída: utilize uma etapa de acompanhamento';
+ end if;
+ insert into public.caonect_org_case_stages(request_id,organization_id,stage,internal_note,updated_by)
+ values(p_request_id,p_organization_id,p_stage,p_note,auth.uid())
+ on conflict (request_id) do update set stage=excluded.stage,
+   internal_note=excluded.internal_note,updated_by=auth.uid(),updated_at=now()
+ where public.caonect_org_case_stages.organization_id=p_organization_id;
+ if not found then raise exception 'Vínculo institucional inconsistente'; end if;
+ insert into public.caonect_org_events(organization_id,actor_id,event_type,item_id)
+ values(p_organization_id,auth.uid(),'case_stage_changed',p_request_id);
+end $;
+
 create or replace function public.caonect_org_set_request_status(
  p_organization_id uuid,p_request_id uuid,p_status text
 )
@@ -402,6 +450,7 @@ revoke all on function public.caonect_org_dashboard(uuid,integer) from public,an
 revoke all on function public.caonect_org_set_request_status(uuid,uuid,text) from public,anon,authenticated;
 revoke all on function public.caonect_org_complete_adoption(uuid,uuid) from public,anon,authenticated;
 revoke all on function public.caonect_org_set_pet_status(uuid,uuid,text) from public,anon,authenticated;
+revoke all on function public.caonect_org_set_case_stage(uuid,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.caonect_org_create(text) to authenticated;
 grant execute on function public.caonect_org_access() to authenticated;
 grant execute on function public.caonect_org_invite(uuid,text,text) to authenticated;
@@ -412,7 +461,8 @@ grant execute on function public.caonect_org_attach_own_pet(uuid,uuid) to authen
 grant execute on function public.caonect_org_dashboard(uuid,integer) to authenticated;
 grant execute on function public.caonect_org_set_request_status(uuid,uuid,text) to authenticated;
 grant execute on function public.caonect_org_complete_adoption(uuid,uuid) to authenticated;
-grant execute on function public.caonect_org_set_pet_status(uuid,uuid) to authenticated;
+grant execute on function public.caonect_org_set_pet_status(uuid,uuid,text) to authenticated;
+grant execute on function public.caonect_org_set_case_stage(uuid,uuid,text,text) to authenticated;
 
 -- IMPORTANTE: antes de convidar voluntários, instale esta migração.
 -- Ela não transforma nenhuma ONG em administradora global.
