@@ -93,6 +93,7 @@ begin
  end if;
  return new;
 end $$;
+revoke all on function public.caonect_org_guard_pet() from public,anon,authenticated;
 drop trigger if exists caonect_org_pet_guard on public.pets;
 create trigger caonect_org_pet_guard before insert or update of organization_id on public.pets
 for each row execute function public.caonect_org_guard_pet();
