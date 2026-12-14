@@ -9,7 +9,7 @@ type Org={id:string;name:string;role:Role;created_at:string}
 type Summary={total:number;available:number;reserved:number;adopted_declared:number;pending_review:number;requests:number;pending_requests:number;completed:number;avg_days:number|null}
 type Month={month:string;registered:number;requests:number;completed:number}
 type Pet={id:string;name:string;species:string;city:string;district:string;status:string;review_status:string;created_at:string;image_url:string|null;requests:number}
-type Request={id:string;pet_id:string;pet_name:string;applicant_name:string|null;status:string;intent:string;created_at:string;completed_at:string|null;has_questionnaire:boolean}
+type Request={id:string;pet_id:string;pet_name:string;applicant_name:string|null;status:string;intent:string;created_at:string;completed_at:string|null;has_questionnaire:boolean;stage:string|null;internal_note:string|null;stage_updated_at:string|null}
 type Member={user_id:string;display_name:string;role:Role;active:boolean;joined_at:string}
 type Invite={id:string;invited_email:string;role:string;created_at:string;expires_at:string;accepted_at:string|null;revoked_at:string|null}
 type Dashboard={name:string;role:Role;months:number;generated_at:string;summary:Summary;monthly:Month[];pets:Pet[];requests:Request[];members:Member[];invites:Invite[]}
@@ -39,6 +39,8 @@ export default function OrgManagement({user,onLogin}:{user:User|null;onLogin:()=
  const [inviteRole,setInviteRole]=useState<'editor'|'viewer'>('editor')
  const [inviteLink,setInviteLink]=useState('')
  const [ownPets,setOwnPets]=useState<{id:string;name:string}[]>([])
+ const [stages,setStages]=useState<Record<string,string>>({})
+ const [notes,setNotes]=useState<Record<string,string>>({})
  const [busy,setBusy]=useState(false)
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
@@ -133,6 +135,12 @@ export default function OrgManagement({user,onLogin}:{user:User|null;onLogin:()=
   finally{setBusy(false)}
  }
  const copyInvite=async()=>{try{await navigator.clipboard.writeText(inviteLink);setNotice('Link copiado.')}catch{setNotice('Copie o link no campo abaixo.')}}
+ const saveStage=(r:Request)=>{
+   const stage=stages[r.id]||r.stage||''
+   const note=notes[r.id]??r.internal_note??''
+   if(!stage)return
+   void invoke('caonect_org_set_case_stage',{p_organization_id:selected,p_request_id:r.id,p_stage:stage,p_note:note},'Etapa de acompanhamento registrada.')
+ }
  const role=data?.role
  const manager=role==='manager'
  const editor=manager||role==='editor'
@@ -198,8 +206,12 @@ export default function OrgManagement({user,onLogin}:{user:User|null;onLogin:()=
        {['pending','in_review'].includes(r.status)&&<button disabled={busy||!r.has_questionnaire} title={!r.has_questionnaire?'Questionário obrigatório':'Aprovar'} className="secondary" onClick={()=>void invoke('caonect_org_set_request_status',{p_organization_id:selected,p_request_id:r.id,p_status:'approved'},'Solicitação aprovada.')}>Aprovar</button>}
        {r.status==='approved'&&<button disabled={busy} className="primary" onClick={()=>void invoke('caonect_org_complete_adoption',{p_organization_id:selected,p_request_id:r.id},'Adoção concluída e animal atualizado.')}>Concluir adoção</button>}
        {['pending','in_review','approved'].includes(r.status)&&<button disabled={busy} className="secondary" onClick={()=>void invoke('caonect_org_set_request_status',{p_organization_id:selected,p_request_id:r.id,p_status:'rejected'},'Solicitação recusada.')}>Recusar</button>}
-       {['completed','rejected','cancelled'].includes(r.status)&&<small>Encerrada</small>}
-       </div></td></tr>)}
+       {['completed','rejected','cancelled'].includes(r.status)&&<small>{r.status==='completed'?'Adoção concluída':'Encerrada'}</small>}
+       </div>
+       {!['rejected','cancelled'].includes(r.status)&&<div className="org-stage"><label>Etapa interna<select value={stages[r.id]??r.stage??''} onChange={e=>setStages(prev=>({...prev,[r.id]:e.target.value}))}><option value="">Sem etapa extra</option>
+        {(r.status==='completed'?([['followup_7d','Pós-adoção: 7 dias'],['followup_30d','Pós-adoção: 30 dias'],['followup_90d','Pós-adoção: 90 dias'],['followup_done','Acompanhamento concluído']]):([['screening','Triagem'],['interview','Entrevista'],['visit','Visita'],['waiting','Aguardando retorno']])).map(([v,label])=><option key={v} value={v}>{label}</option>)}
+       </select></label><label>Registro interno<textarea maxLength={1500} rows={2} value={notes[r.id]??r.internal_note??''} onChange={e=>setNotes(prev=>({...prev,[r.id]:e.target.value}))} placeholder="Observação para sua equipe (opcional)"/></label><button className="secondary" disabled={busy||!(stages[r.id]??r.stage)} onClick={()=>saveStage(r)}>Salvar etapa</button></div>}
+       </td></tr>)}
      </tbody></table>{data.requests.length===0&&<p>Nenhuma solicitação de adoção recebida.</p>}</div>
      <p className="org-help"><MessageCircle size={16}/> As mensagens pessoais continuam disponíveis apenas aos participantes das conversas. O painel não expõe o conteúdo privado do chat.</p>
     </div>}
