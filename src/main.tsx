@@ -2,6 +2,7 @@ import {useEffect,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Heart,Search,House,UserRound,ClipboardList,ArrowRight,ShieldCheck,Sparkles,X,Menu,PawPrint,MessageCircle,HeartHandshake} from 'lucide-react'
 import CommunityPets from './CommunityPets'
+import OrgManagement from './OrgManagement'
 import LostFound from './LostFound'
 import AdminPanel from './AdminPanel'
 import {supabase} from './supabase'
@@ -17,10 +18,10 @@ import {Conversations,useCurrentUser} from './Interactions'
 import './style.css'
 import './interactions.css'
 
-type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Admin'
+type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Gestão'|'Admin'
 const pageFromUrl=():Page=>{
  const params=new URLSearchParams(window.location.search)
- return params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
+ return params.has('convite')||params.get('pagina')==='gestao'?'Gestão':params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
 }
 const nav:{name:Page;icon:ReactNode}[]=[{name:'Início',icon:<House/>},{name:'Explorar',icon:<Search/>},{name:'Perdidos',icon:<HeartHandshake/>},{name:'Match',icon:<Sparkles/>},{name:'Favoritos',icon:<Heart/>},{name:'Adoções',icon:<ClipboardList/>},{name:'Perfil',icon:<UserRound/>}]
 function App(){
@@ -37,7 +38,8 @@ function App(){
   })
   return()=>{active=false}
  },[user?.id])
- const appNav=isAdmin?[...nav,{name:'Admin' as Page,icon:<ShieldCheck/>}]:nav
+ const userNav=user?[...nav,{name:'Gestão' as Page,icon:<HeartHandshake/>}]:nav
+ const appNav=isAdmin?[...userNav,{name:'Admin' as Page,icon:<ShieldCheck/>}]:userNav
  useEffect(()=>{
   const onBack=()=>setPage(pageFromUrl())
   window.addEventListener('popstate',onBack)
@@ -51,14 +53,15 @@ function App(){
   }else{
    const url=new URL(window.location.href)
    if(p==='Admin')url.searchParams.set('pagina','admin')
+   else if(p==='Gestão')url.searchParams.set('pagina','gestao')
    else url.searchParams.delete('pagina')
-   url.searchParams.delete('alert');url.searchParams.delete('pet')
+   url.searchParams.delete('alert');url.searchParams.delete('pet');url.searchParams.delete('convite')
    window.history.pushState({},'',url.pathname+url.search)
   }
   setPage(p);setMenu(false);window.scrollTo({top:0,behavior:'smooth'})
  }
  const cardProps={user,onLogin:()=>go('Perfil'),onChat:()=>go('Adoções')}
- const mobileNav=appNav.filter(n=>['Início','Explorar','Perdidos','Adoções','Perfil'].includes(n.name))
+ const mobileNav=appNav.filter(n=>['Início','Explorar','Perdidos','Adoções','Perfil','Gestão'].includes(n.name))
  const selectCity=(value:string)=>{setCityFilter(value);setLocation('')}
  const exploreMatch=(petName:string,city?:string)=>{setQuery(petName);setCityFilter(city||'Todas');setLocation('');setSpecies('Todos');setSize('Todos');go('Explorar')}
  return <div className="app">
@@ -76,10 +79,11 @@ function App(){
  {page==='Favoritos'&&<section className="section page"><span className="kicker">GUARDADOS NO CORAÇÃO</span><h1>Meus favoritos</h1><p>{user?'Seus pets favoritos estão salvos na sua conta.':'Entre na sua conta para salvar seus pets favoritos.'}</p>{!user&&<button className="primary" onClick={()=>go('Perfil')}>Entrar ou cadastrar</button>}<CommunityPets mode="favorites" {...cardProps}/></section>}
  {page==='Adoções'&&<Conversations user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Perfil'&&<Portal/>}
+ {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
  </main>
  <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span></footer>
- <nav className="bottom-nav">{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}<small>{n.name}</small></button>)}</nav>
+ <nav className="bottom-nav" style={{gridTemplateColumns:`repeat(${mobileNav.length},minmax(0,1fr))`}}>{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}<small>{n.name}</small></button>)}</nav>
  </div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
