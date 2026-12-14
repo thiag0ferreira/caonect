@@ -78,7 +78,7 @@ function App(){
  {page==='Match'&&<MatchCaonect onExplore={exploreMatch}/>}
  {page==='Favoritos'&&<section className="section page"><span className="kicker">GUARDADOS NO CORAÇÃO</span><h1>Meus favoritos</h1><p>{user?'Seus pets favoritos estão salvos na sua conta.':'Entre na sua conta para salvar seus pets favoritos.'}</p>{!user&&<button className="primary" onClick={()=>go('Perfil')}>Entrar ou cadastrar</button>}<CommunityPets mode="favorites" {...cardProps}/></section>}
  {page==='Adoções'&&<Conversations user={user} onLogin={()=>go('Perfil')}/>}
- {page==='Perfil'&&<Portal/>}
+ {page==='Perfil'&&<Portal onNavigate={go}/>}
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
  </main>
