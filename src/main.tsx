@@ -1,6 +1,6 @@
 import {useEffect,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Heart,Search,House,UserRound,ClipboardList,ArrowRight,ShieldCheck,Sparkles,X,Menu,PawPrint,MessageCircle,HeartHandshake} from 'lucide-react'
+import {Heart,Search,House,UserRound,ClipboardList,ArrowRight,ShieldCheck,Sparkles,X,Menu,PawPrint,MessageCircle,HeartHandshake,Instagram,Mail} from 'lucide-react'
 import CommunityPets from './CommunityPets'
 import OrgManagement from './OrgManagement'
 import LostFound from './LostFound'
@@ -14,16 +14,17 @@ import {RAS} from './dfRegions'
 import {SUPPORTED_CITIES,FERNANDOPOLIS_AREAS} from './supportedLocations'
 import {ANIMAL_CATEGORIES} from './animalCategories'
 import Portal from './Portal'
+import Contact from './Contact'
 import {Conversations,useCurrentUser} from './Interactions'
 import './style.css'
 import './interactions.css'
 
-type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Gestão'|'Admin'
+type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Contato'|'Gestão'|'Admin'
 const pageFromUrl=():Page=>{
  const params=new URLSearchParams(window.location.search)
- return params.has('convite')||params.get('pagina')==='gestao'?'Gestão':params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
+ return params.get('pagina')==='contato'?'Contato':params.has('convite')||params.get('pagina')==='gestao'?'Gestão':params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
 }
-const nav:{name:Page;icon:ReactNode}[]=[{name:'Início',icon:<House/>},{name:'Explorar',icon:<Search/>},{name:'Perdidos',icon:<HeartHandshake/>},{name:'Match',icon:<Sparkles/>},{name:'Favoritos',icon:<Heart/>},{name:'Adoções',icon:<ClipboardList/>},{name:'Perfil',icon:<UserRound/>}]
+const nav:{name:Page;icon:ReactNode}[]=[{name:'Início',icon:<House/>},{name:'Explorar',icon:<Search/>},{name:'Perdidos',icon:<HeartHandshake/>},{name:'Match',icon:<Sparkles/>},{name:'Favoritos',icon:<Heart/>},{name:'Adoções',icon:<ClipboardList/>},{name:'Perfil',icon:<UserRound/>},{name:'Contato',icon:<Mail/>}]
 function App(){
  const [page,setPage]=useState<Page>(pageFromUrl)
  const [cityFilter,setCityFilter]=useState('Todas')
@@ -54,6 +55,7 @@ function App(){
    const url=new URL(window.location.href)
    if(p==='Admin')url.searchParams.set('pagina','admin')
    else if(p==='Gestão')url.searchParams.set('pagina','gestao')
+   else if(p==='Contato')url.searchParams.set('pagina','contato')
    else url.searchParams.delete('pagina')
    url.searchParams.delete('alert');url.searchParams.delete('pet');url.searchParams.delete('convite')
    window.history.pushState({},'',url.pathname+url.search)
@@ -79,10 +81,11 @@ function App(){
  {page==='Favoritos'&&<section className="section page"><span className="kicker">GUARDADOS NO CORAÇÃO</span><h1>Meus favoritos</h1><p>{user?'Seus pets favoritos estão salvos na sua conta.':'Entre na sua conta para salvar seus pets favoritos.'}</p>{!user&&<button className="primary" onClick={()=>go('Perfil')}>Entrar ou cadastrar</button>}<CommunityPets mode="favorites" {...cardProps}/></section>}
  {page==='Adoções'&&<Conversations user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Perfil'&&<Portal onNavigate={go}/>}
+ {page==='Contato'&&<Contact/>}
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
  </main>
- <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span></footer>
+ <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span><div className="caonect-footer-contact"><button type="button" onClick={()=>go('Contato')}><Mail size={15}/> Fale conosco</button><a href="https://www.instagram.com/caonect/" target="_blank" rel="noopener noreferrer"><Instagram size={16}/> @caonect</a></div></footer>
  <nav className="bottom-nav" style={{gridTemplateColumns:`repeat(${mobileNav.length},minmax(0,1fr))`}}>{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}<small>{n.name}</small></button>)}</nav>
  </div>
 }
