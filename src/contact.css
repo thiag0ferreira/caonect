@@ -1,0 +1,53 @@
+/* Cãonect DIFF 015 — Fale conosco */
+.caonect-contact{--contact-green:#285b4e;--contact-ink:#30463d;--contact-clay:#bd876a;--contact-muted:#6d7d72}
+.contact-hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:32px;align-items:center;padding:33px 37px;background:linear-gradient(118deg,#faf7f2 0%,#f6f2e9 58%,#e5f0e6 100%);border:1px solid #e6e9df;border-radius:23px}
+.contact-hero h1{margin:10px 0 12px;font-size:clamp(31px,4.5vw,47px);color:var(--contact-green)}
+.contact-hero h1 span{color:var(--contact-clay)}
+.contact-hero p{max-width:710px;font-size:15px;margin:0}
+.contact-hero-mark{width:145px;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:50%;background:radial-gradient(circle at 25% 20%,#f4d8c4,#e5b695 74%,#dba883);color:var(--contact-green);transform:rotate(4deg)}
+.contact-hero-mark span{font-weight:900;font-size:13px}
+.contact-layout{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(260px,.72fr);gap:22px;margin-top:25px;align-items:start}
+.contact-primary{border:1px solid #dee8e0;border-radius:20px;background:white;box-shadow:0 6px 25px #264d4508;padding:27px}
+.contact-form-heading h2{margin:10px 0 5px;color:var(--contact-green);font-size:25px}
+.contact-form-heading p{font-size:13px;margin:0 0 24px}
+.contact-form{display:grid;gap:16px}
+.contact-form-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contact-form label:not(.contact-honeypot):not(.contact-consent){display:grid;gap:7px;font-size:13px;color:#476457;font-weight:800;min-width:0}
+.contact-form label>span:not(.contact-consent span){color:#be795a}
+.contact-form input:not([type=checkbox]),.contact-form select,.contact-form textarea{width:100%;min-width:0;padding:13px 15px;border:1px solid #d5e1d8;border-radius:11px;background:#fcfdfb;font:inherit;color:var(--contact-ink);outline:0}
+.contact-form textarea{resize:vertical;min-height:145px;line-height:1.6}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{border-color:#6d9b80;box-shadow:0 0 0 3px #8ebba02a}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:#94a29a}
+.contact-counter{font-size:10px;text-align:right;color:#84948b}
+.contact-consent{display:flex;gap:11px;align-items:flex-start;font-size:12px;line-height:1.6;color:#60766b;cursor:pointer}
+.contact-consent input{margin:4px 0 0;accent-color:#285b4e;width:17px;height:17px;flex-shrink:0}
+.contact-consent strong{color:#bb7e5e}
+.contact-privacy{display:flex;align-items:center;gap:8px;color:#74877a;font-size:11px;margin:-4px 0 0}
+.contact-privacy svg{flex-shrink:0}
+.contact-honeypot{position:absolute!important;left:-9999px!important;opacity:0!important;height:1px!important;width:1px!important;overflow:hidden!important;pointer-events:none!important}
+.contact-error{padding:12px 14px;border-radius:10px;background:#fff1ec;color:#a14e36;border:1px solid #efc9b8;font-size:12px;margin:0}
+.contact-submit{width:max-content;min-width:208px}
+.contact-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.contact-success{background:#f0f7f0;border:1px solid #cee3d3;padding:35px 26px;text-align:center;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#285b4e}
+.contact-success h3{margin:0;color:var(--contact-green);font-size:22px}
+.contact-success p{margin:0;font-size:13px;max-width:480px}
+.contact-success .secondary{margin-top:10px}
+.contact-sidebar{display:grid;gap:17px}
+.contact-channel{border:1px solid #e0e9e1;border-radius:20px;padding:25px;background:white;box-shadow:0 6px 25px #264d4508}
+.contact-channel-instagram{background:linear-gradient(145deg,#eaf3eb,#f8f0e7);border-color:#e0e7de}
+.contact-channel-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:16px;background:#fff9f4;color:#b57155;margin-bottom:15px}
+.contact-channel-icon-mail{background:#eaf4ed;color:#3d795e}
+.contact-channel h2,.contact-channel h3{font-size:21px;line-height:1.25;color:#285b4e;margin:10px 0}
+.contact-channel p{font-size:13px;line-height:1.7;margin:0 0 14px}
+.contact-channel strong{display:block;font:900 21px Nunito;color:#285b4e;margin:6px 0 16px}
+.contact-channel-button{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;background:#285b4e;color:white;padding:13px 16px;text-decoration:none;font-weight:800;font-size:13px}
+.contact-channel-button:hover{background:#397a67}
+.contact-email-link{color:#2d6d5b;overflow-wrap:anywhere;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.contact-side-note{font-size:12px;line-height:1.7;color:#7b8e80;padding:0 9px}
+.contact-side-note strong{color:#567663}
+.caonect-footer-contact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.caonect-footer-contact button,.caonect-footer-contact a{display:inline-flex;align-items:center;gap:6px;color:#eef5ef;text-decoration:none;font-size:12px;font-weight:700;padding:6px}
+.caonect-footer-contact button:hover,.caonect-footer-contact a:hover{text-decoration:underline}
+@media(max-width:1160px){.desktop-nav{display:none}.menu-toggle{display:block}.header-help{display:none}.mobile-drop{display:flex;flex-direction:column;gap:6px;padding:12px 24px}}
+@media(max-width:800px){.contact-layout{grid-template-columns:1fr}.contact-hero{grid-template-columns:1fr 110px}.contact-hero-mark{width:110px}.contact-hero-mark svg{width:43px}}
+@media(max-width:600px){.contact-hero{display:block;padding:27px 22px}.contact-hero-mark{display:none}.contact-form-two{grid-template-columns:1fr}.contact-primary,.contact-channel{padding:19px}.contact-hero h1{font-size:32px}.contact-submit{width:100%}.contact-layout{margin-top:17px;gap:15px}}
