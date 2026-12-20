@@ -3,7 +3,7 @@ import {ArrowRight,Bell,Building2,CalendarDays,CheckCircle2,ClipboardList,Heart,
 import {supabase,type PetListing} from './supabase'
 import './myArea.css'
 
-export type MyAreaDestination='Explorar'|'Favoritos'|'Adoções'|'Perdidos'|'Match'|'Gestão'
+export type MyAreaDestination='Explorar'|'Favoritos'|'Adoções'|'Perdidos'|'Match'|'Gestão'|'Mensagens'
 type Profile={display_name:string;role:'adopter'|'protector'|'ngo';city:string;district:string}
 type Request={id:string;pet_id:string;status:string;intent:'question'|'adoption';created_at:string}
 type Favorite={pet_id:string}
@@ -131,6 +131,7 @@ export default function MyAreaOverview({userId,profile,pets,onNavigate,onEditPro
       {isAdopter?'Encontrar meu pet':isOng?'Cãonect Gestão':'Cadastrar pet'} <ArrowRight size={16}/>
      </button>
      <button type="button" className="myarea2-button-light" onClick={onEditProfile}><Pencil size={15}/> Editar meu perfil</button>
+     <button type="button" className="myarea2-button-light" onClick={()=>onNavigate('Mensagens')}><MessageCircle size={15}/> Mensagens da equipe</button>
      <button type="button" className="myarea2-signout" onClick={onSignOut}>Sair da conta</button>
     </div>
    </div>
