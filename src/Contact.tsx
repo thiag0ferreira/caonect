@@ -3,7 +3,7 @@ import {ArrowRight,CheckCircle2,ExternalLink,HeartHandshake,Instagram,Mail,Messa
 import './contact.css'
 
 const INSTAGRAM_URL='https://www.instagram.com/caonect/'
-const CONTACT_EMAIL='thiag0ferreira@hotmail.com'
+const CONTACT_EMAIL='caonect2026@gmail.com'
 const CONTACT_ENDPOINT='https://formsubmit.co/ajax/'+CONTACT_EMAIL
 const SUBJECTS=['Dúvida sobre adoção','ONGs e parcerias','Sugestão para o Cãonect','Problema no aplicativo','Outro assunto'] as const
 
