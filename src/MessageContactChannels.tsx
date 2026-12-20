@@ -9,7 +9,7 @@ import './messageContactChannels.css'
 const CONTACTS={
  instagramHandle:'@caonect',
  instagramUrl:'https://www.instagram.com/caonect/',
- email:'thiag0ferreira@hotmail.com',
+ email:'caonect2026@gmail.com',
  facebookUrl:'',
  phoneDisplay:'',
  phoneHref:'',
