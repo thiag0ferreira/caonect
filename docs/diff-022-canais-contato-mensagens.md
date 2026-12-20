@@ -3,7 +3,7 @@
 ## Entrega
 - Página **Mensagens** em duas colunas no desktop: chat oficial à esquerda e contatos à direita.
 - Instagram **@caonect** com link externo `https://www.instagram.com/caonect/`.
-- E-mail **thiag0ferreira@hotmail.com** com link `mailto:` e assunto de contato pré-preenchido.
+- E-mail **caonect2026@gmail.com** com link `mailto:` e assunto de contato pré-preenchido.
 - Card institucional com orientação de segurança (não solicitar senhas e códigos).
 - Layout adaptativo: abaixo de 950 px os cartões passam para baixo da conversa; abaixo de 620 px ficam empilhados.
 - Componentes `MessageContactChannels.tsx` e `messageContactChannels.css` usados apenas na página completa de Mensagens.
