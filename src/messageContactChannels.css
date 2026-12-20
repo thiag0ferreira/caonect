@@ -1,0 +1,45 @@
+/* DIFF 022 — Canais oficiais ao lado da conversa na página Mensagens */
+.ca-messages-page .ca-messages-content{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(275px,310px);
+ align-items:start;
+ gap:24px;
+}
+.ca-messages-page .ca-messages-content>.ca-support{
+ width:100%;
+ max-width:none;
+ min-width:0;
+}
+.ca-messages-page .ca-messages-content .ca-support-layout.ca-support-single{max-width:none}
+.ca-message-contacts{display:grid;gap:15px;min-width:0}
+.ca-message-contacts-title .kicker{display:inline-flex;align-items:center;gap:7px}
+.ca-message-contacts-title h2{font-size:23px;line-height:1.3;margin:9px 0 7px;color:#285b4e}
+.ca-message-contacts-title p{font-size:12px;line-height:1.65;color:#758678;margin:0}
+.ca-message-contact-card{display:grid;justify-items:start;gap:9px;border:1px solid #dce8df;border-radius:17px;padding:19px;background:#fff;box-shadow:0 7px 22px #285b4e08;min-width:0}
+.ca-message-contact-instagram{background:linear-gradient(145deg,#f3f7f1,#fbf1e9);border-color:#e3e8dc}
+.ca-message-contact-icon{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;background:#f8e9df;color:#b47c62}
+.ca-message-contact-mail-icon{background:#e8f3ec;color:#49795e}
+.ca-message-contact-card>strong{font-family:Nunito,'DM Sans',sans-serif;font-size:17px;line-height:1.25;color:#285b4e}
+.ca-message-contact-handle{font-size:18px;color:#35634f;font-weight:900}
+.ca-message-contact-card p{font-size:12px;line-height:1.65;color:#718375;margin:0}
+.ca-message-contact-link{width:100%;display:inline-flex;justify-content:center;align-items:center;gap:8px;text-align:center;border-radius:11px;min-height:42px;padding:11px 13px;text-decoration:none;font-size:12px;font-weight:900;transition:background .2s ease}
+.ca-message-contact-primary{background:#285b4e;color:white}
+.ca-message-contact-primary:hover{background:#39725d;color:#fff}
+.ca-message-contact-secondary{background:#edf5ee;border:1px solid #cfe0d4;color:#285b4e}
+.ca-message-contact-secondary:hover{background:#dcefe2}
+.ca-message-contact-email{font-weight:800;font-size:12px;line-height:1.4;color:#396c53;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ca-message-contact-other{display:grid;gap:8px;width:100%}
+.ca-message-contact-other a{display:inline-flex;align-items:center;gap:8px;color:#396c53;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ca-message-contact-safety{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#718679;line-height:1.6;margin:2px 4px}
+.ca-message-contact-safety svg{flex:none;margin-top:2px}
+.ca-message-contacts a:focus-visible{outline:3px solid #bf9477;outline-offset:3px}
+@media(max-width:950px){
+ .ca-messages-page .ca-messages-content{grid-template-columns:1fr;gap:24px}
+ .ca-message-contacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .ca-message-contacts-title,.ca-message-contact-safety{grid-column:1/-1}
+}
+@media(max-width:620px){
+ .ca-message-contacts{grid-template-columns:1fr}
+ .ca-message-contact-card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.ca-message-contact-link{transition:none}}
