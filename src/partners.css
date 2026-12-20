@@ -113,3 +113,12 @@
 @media(max-width:1040px){.ca-partner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-partner-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-admin-partner-heading{align-items:stretch;flex-direction:column}}
 @media(max-width:700px){.ca-partner-hero{grid-template-columns:1fr;padding:25px}.ca-partner-hero-illustration{display:none}.ca-partner-grid{grid-template-columns:1fr}.ca-partner-invite{flex-direction:column;align-items:stretch}.ca-partner-form-row{grid-template-columns:1fr}.ca-partner-application{padding:20px}.ca-admin-partner-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-admin-partner-request-info{grid-template-columns:1fr}}
 @media(max-width:450px){.ca-partner-filters{grid-template-columns:1fr}.ca-partner-heading{align-items:start;flex-direction:column}.ca-partner-invite{padding:20px}.ca-partner-hero-actions{flex-direction:column;align-items:stretch}.ca-partner-hero-actions button{width:100%}.ca-admin-partner-actions .secondary,.ca-admin-partner-actions .primary{flex:1}.ca-admin-partner-request-top{flex-direction:column}}
+
+/* Navegação + convite para parceiros na Home */
+.ca-partner-home-promo{background:linear-gradient(115deg,#f6f0e8,#e7f3e8)}
+.ca-partner-home-promo .section{padding-top:36px;padding-bottom:36px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.ca-partner-home-promo h2{font-size:26px;color:#285b4e;margin:9px 0}
+.ca-partner-home-promo p{font-size:13px;max-width:690px;margin:0}
+.ca-partner-home-promo .primary{white-space:nowrap}
+@media(min-width:1001px) and (max-width:1310px){.desktop-nav{gap:clamp(6px,.8vw,16px)}.desktop-nav button{font-size:clamp(10px,.96vw,13px)}.header-inner{gap:16px}}
+@media(max-width:700px){.ca-partner-home-promo .section{align-items:stretch;flex-direction:column;gap:17px}.ca-partner-home-promo .primary{align-self:stretch}}
