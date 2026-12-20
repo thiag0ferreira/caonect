@@ -7,6 +7,7 @@ import LostFound from './LostFound'
 import AdminPanel from './AdminPanel'
 import Partners from './Partners'
 import SupportCenter from './SupportCenter'
+import MessageContactChannels from './MessageContactChannels'
 import FloatingSupport from './FloatingSupport'
 import {supabase} from './supabase'
 import MatchCaonect from './MatchCaonect'
@@ -99,7 +100,7 @@ function App(){
  {page==='Favoritos'&&<section className="section page"><span className="kicker">GUARDADOS NO CORAÇÃO</span><h1>Meus favoritos</h1><p>{user?'Seus pets favoritos estão salvos na sua conta.':'Entre na sua conta para salvar seus pets favoritos.'}</p>{!user&&<button className="primary" onClick={()=>go('Perfil')}>Entrar ou cadastrar</button>}<CommunityPets mode="favorites" {...cardProps}/></section>}
  {page==='Adoções'&&<Conversations user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Perfil'&&<Portal onNavigate={go}/>}
- {page==='Mensagens'&&<div className="section page"><SupportCenter user={user} onLogin={()=>go('Perfil')} onUpdate={()=>setInboxRefresh(v=>v+1)}/></div>}
+ {page==='Mensagens'&&<div className="section page ca-messages-page"><div className="ca-messages-content"><SupportCenter user={user} onLogin={()=>go('Perfil')} onUpdate={()=>setInboxRefresh(v=>v+1)}/><MessageContactChannels/></div></div>}
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')} defaultMessages={adminFocusMessages}/>}
  </main>
