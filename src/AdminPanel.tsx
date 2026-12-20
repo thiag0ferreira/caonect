@@ -52,9 +52,10 @@ const validArray=(value:unknown):unknown[]=>Array.isArray(value)?value:[]
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Ocorreu um erro inesperado.'
 const isExotic=(c:string)=>!['Cachorros','Gatos'].includes(c)
 
-export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>void}){
+export default function AdminPanel({user,onLogin,defaultMessages=false}:{user:User|null;onLogin:()=>void;defaultMessages?:boolean}){
  const [access,setAccess]=useState<'checking'|'granted'|'denied'>('checking')
- const [section,setSection]=useState<Section>('analytics')
+ const [section,setSection]=useState<Section>(defaultMessages?'messages':'analytics')
+ useEffect(()=>{if(defaultMessages)setSection('messages')},[defaultMessages])
  const [page,setPage]=useState(0)
  const [refresh,setRefresh]=useState(0)
  const [loading,setLoading]=useState(false)
