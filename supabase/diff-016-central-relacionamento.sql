@@ -76,7 +76,7 @@ begin
  values(v_thread,v_actor,v_kind,btrim(p_body));
  update public.caonect_support_threads set updated_at=now() where id=v_thread;
  return v_thread;
-end $$;
+end; $;
 
 create or replace function public.caonect_support_unread_count()
 returns integer
@@ -93,7 +93,7 @@ begin
          from public.caonect_support_messages m
          join public.caonect_support_threads t on t.id=m.thread_id
          where t.recipient_id=v_actor and m.sender_kind='admin' and m.read_at is null);
-end $$;
+end; $;
 
 create or replace function public.caonect_support_list()
 returns jsonb
@@ -123,7 +123,7 @@ begin
    order by th.updated_at desc limit 100
   ) t
  ),'[]'::jsonb);
-end $$;
+end; $;
 
 create or replace function public.caonect_support_open(p_recipient uuid default null)
 returns jsonb
@@ -163,7 +163,7 @@ begin
   order by m.id desc limit 200
  ) q;
  return jsonb_build_object('recipient_id',v_target,'name',v_name,'messages',v_messages);
-end $$;
+end; $;
 
 revoke all on function public.caonect_support_send(uuid,text) from PUBLIC,anon,authenticated;
 revoke all on function public.caonect_support_unread_count() from PUBLIC,anon,authenticated;
