@@ -5,6 +5,7 @@ import CommunityPets from './CommunityPets'
 import OrgManagement from './OrgManagement'
 import LostFound from './LostFound'
 import AdminPanel from './AdminPanel'
+import SupportCenter from './SupportCenter'
 import {supabase} from './supabase'
 import MatchCaonect from './MatchCaonect'
 import ActivityFeed from './ActivityFeed'
@@ -18,10 +19,10 @@ import {Conversations,useCurrentUser} from './Interactions'
 import './style.css'
 import './interactions.css'
 
-type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Gestão'|'Admin'
+type Page='Início'|'Explorar'|'Perdidos'|'Match'|'Favoritos'|'Adoções'|'Perfil'|'Mensagens'|'Gestão'|'Admin'
 const pageFromUrl=():Page=>{
  const params=new URLSearchParams(window.location.search)
- return params.has('convite')||params.get('pagina')==='gestao'?'Gestão':params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
+ return params.get('pagina')==='mensagens'?'Mensagens':params.has('convite')||params.get('pagina')==='gestao'?'Gestão':params.has('alert')||params.get('pagina')==='perdidos-encontrados'?'Perdidos':params.has('pet')?'Explorar':params.get('pagina')==='admin'?'Admin':'Início'
 }
 const nav:{name:Page;icon:ReactNode}[]=[{name:'Início',icon:<House/>},{name:'Explorar',icon:<Search/>},{name:'Perdidos',icon:<HeartHandshake/>},{name:'Match',icon:<Sparkles/>},{name:'Favoritos',icon:<Heart/>},{name:'Adoções',icon:<ClipboardList/>},{name:'Perfil',icon:<UserRound/>}]
 function App(){
@@ -30,6 +31,8 @@ function App(){
  const [query,setQuery]=useState(''),[location,setLocation]=useState(''),[species,setSpecies]=useState('Todos'),[size,setSize]=useState('Todos'),[menu,setMenu]=useState(false)
  const user=useCurrentUser()
  const [isAdmin,setIsAdmin]=useState(false)
+ const [supportUnread,setSupportUnread]=useState(0)
+ const [inboxRefresh,setInboxRefresh]=useState(0)
  useEffect(()=>{
   if(!user||!supabase){setIsAdmin(false);return}
   let active=true
@@ -38,8 +41,18 @@ function App(){
   })
   return()=>{active=false}
  },[user?.id])
- const userNav=user?[...nav,{name:'Gestão' as Page,icon:<HeartHandshake/>}]:nav
+ const userNav=user?[...nav,{name:'Mensagens' as Page,icon:<MessageCircle/>},{name:'Gestão' as Page,icon:<HeartHandshake/>}]:nav
  const appNav=isAdmin?[...userNav,{name:'Admin' as Page,icon:<ShieldCheck/>}]:userNav
+ useEffect(()=>{
+  if(!user||!supabase){setSupportUnread(0);return}
+  let live=true
+  const client=supabase
+  const load=()=>client.rpc('caonect_support_unread_count').then(({data,error})=>{if(live&&!error)setSupportUnread(Math.max(0,Number(data)||0))})
+  void load()
+  const interval=window.setInterval(load,45000)
+  window.addEventListener('focus',load)
+  return()=>{live=false;window.clearInterval(interval);window.removeEventListener('focus',load)}
+ },[user?.id,inboxRefresh])
  useEffect(()=>{
   const onBack=()=>setPage(pageFromUrl())
   window.addEventListener('popstate',onBack)
@@ -54,6 +67,7 @@ function App(){
    const url=new URL(window.location.href)
    if(p==='Admin')url.searchParams.set('pagina','admin')
    else if(p==='Gestão')url.searchParams.set('pagina','gestao')
+   else if(p==='Mensagens')url.searchParams.set('pagina','mensagens')
    else url.searchParams.delete('pagina')
    url.searchParams.delete('alert');url.searchParams.delete('pet');url.searchParams.delete('convite')
    window.history.pushState({},'',url.pathname+url.search)
@@ -61,11 +75,11 @@ function App(){
   setPage(p);setMenu(false);window.scrollTo({top:0,behavior:'smooth'})
  }
  const cardProps={user,onLogin:()=>go('Perfil'),onChat:()=>go('Adoções')}
- const mobileNav=appNav.filter(n=>['Início','Explorar','Perdidos','Adoções','Perfil','Gestão'].includes(n.name))
+ const mobileNav=appNav.filter(n=>['Início','Explorar','Perdidos','Adoções','Perfil','Mensagens'].includes(n.name))
  const selectCity=(value:string)=>{setCityFilter(value);setLocation('')}
  const exploreMatch=(petName:string,city?:string)=>{setQuery(petName);setCityFilter(city||'Todas');setLocation('');setSpecies('Todos');setSize('Todos');go('Explorar')}
  return <div className="app">
- <header className="header"><div className="header-inner"><button className="brand" onClick={()=>go('Início')}><span className="brand-icon"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cãonect"/></span><span><strong>Cãonect</strong><small>Encontros que viram família</small></span></button><nav className="desktop-nav">{appNav.map(n=><button key={n.name} className={page===n.name?'active':''} onClick={()=>go(n.name)}>{n.name}</button>)}</nav><button className="header-help" onClick={()=>go('Perfil')}>{user?'Minha conta':'Quero ajudar'} <Heart size={16}/></button><button className="menu-toggle" onClick={()=>setMenu(!menu)} aria-label="Abrir menu">{menu?<X/>:<Menu/>}</button></div>{menu&&<nav className="mobile-drop">{appNav.map(n=><button key={n.name} onClick={()=>go(n.name)}>{n.name}</button>)}</nav>}</header>
+ <header className="header"><div className="header-inner"><button className="brand" onClick={()=>go('Início')}><span className="brand-icon"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cãonect"/></span><span><strong>Cãonect</strong><small>Encontros que viram família</small></span></button><nav className="desktop-nav">{appNav.map(n=><button key={n.name} className={page===n.name?'active':''} onClick={()=>go(n.name)}>{n.name}{n.name==='Mensagens'&&supportUnread>0&&<span className="ca-support-badge">{supportUnread>99?'99+':supportUnread}</span>}</button>)}</nav><button className="header-help" onClick={()=>go('Perfil')}>{user?'Minha conta':'Quero ajudar'} <Heart size={16}/></button><button className="menu-toggle" onClick={()=>setMenu(!menu)} aria-label="Abrir menu">{menu?<X/>:<Menu/>}</button></div>{menu&&<nav className="mobile-drop">{appNav.map(n=><button key={n.name} onClick={()=>go(n.name)}>{n.name}{n.name==='Mensagens'&&supportUnread>0?' ('+supportUnread+')':''}</button>)}</nav>}</header>
  <main>
  {page==='Início'&&<><section className="hero"><div className="hero-inner"><div><span className="eyebrow"><Sparkles size={16}/> ADOÇÃO COM PROPÓSITO</span><h1>Um encontro pode <em>mudar duas vidas.</em></h1><p>Seu novo melhor amigo pode estar mais perto do que você imagina. Conheça animais reais esperando um lar.</p><div className="hero-actions"><button className="primary" onClick={()=>go('Explorar')}>Encontrar meu pet <ArrowRight size={18}/></button><button className="secondary" onClick={()=>go('Perfil')}>Quero divulgar um pet</button></div><div className="proof"><span><ShieldCheck size={17}/> Adoção responsável</span><span><Heart size={17}/> Conexões reais</span></div></div><div className="hero-photo"><div className="hero-illustration"><PawPrint size={115}/><span>Uma nova amizade começa aqui ♡</span></div><div className="floating">♥ Um novo amigo te espera!</div></div></div></section>
  <section className="search-wrap"><div className="search-panel"><h2>Quem você está procurando?</h2><div className="search-fields"><label>Nome ou característica<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: dócil, curioso..." onKeyDown={e=>e.key==='Enter'&&go('Explorar')}/></label><label>Cidade<select value={cityFilter} onChange={e=>selectCity(e.target.value)}><option value="Todas">Todas as cidades</option>{SUPPORTED_CITIES.map(c=><option value={c.city} key={c.city}>{c.label}</option>)}</select></label>{cityFilter==='Brasília'&&<label>Região Administrativa<select value={location} onChange={e=>setLocation(e.target.value)}><option value="">Todas as regiões</option>{RAS.map(ra=><option key={ra} value={ra}>{ra}</option>)}</select></label>}{cityFilter==='Fernandópolis'&&<label>Bairro / região<input list="caonect-areas-home" placeholder="Todos ou digite um bairro" value={location} onChange={e=>setLocation(e.target.value)}/><datalist id="caonect-areas-home">{FERNANDOPOLIS_AREAS.map(area=><option key={area} value={area}/>)}</datalist></label>}<button className="primary" onClick={()=>go('Explorar')}>Buscar pets <Search size={17}/></button></div></div></section>
@@ -79,11 +93,12 @@ function App(){
  {page==='Favoritos'&&<section className="section page"><span className="kicker">GUARDADOS NO CORAÇÃO</span><h1>Meus favoritos</h1><p>{user?'Seus pets favoritos estão salvos na sua conta.':'Entre na sua conta para salvar seus pets favoritos.'}</p>{!user&&<button className="primary" onClick={()=>go('Perfil')}>Entrar ou cadastrar</button>}<CommunityPets mode="favorites" {...cardProps}/></section>}
  {page==='Adoções'&&<Conversations user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Perfil'&&<Portal onNavigate={go}/>}
+ {page==='Mensagens'&&<div className="section page"><SupportCenter user={user} onLogin={()=>go('Perfil')} onUpdate={()=>setInboxRefresh(v=>v+1)}/></div>}
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
  </main>
  <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span></footer>
- <nav className="bottom-nav" style={{gridTemplateColumns:`repeat(${mobileNav.length},minmax(0,1fr))`}}>{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}<small>{n.name}</small></button>)}</nav>
+ <nav className="bottom-nav" style={{gridTemplateColumns:`repeat(${mobileNav.length},minmax(0,1fr))`}}>{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}{n.name==='Mensagens'&&supportUnread>0&&<span className="ca-support-badge">{supportUnread>99?'99+':supportUnread}</span>}<small>{n.name}</small></button>)}</nav>
  </div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

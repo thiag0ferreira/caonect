@@ -1,0 +1,62 @@
+/* DIFF 016 — Central privada de relacionamento */
+.ca-support{--support-green:#285b4e;--support-soft:#eaf3ec;--support-border:#dfe8e1;display:grid;gap:17px;max-width:1170px;margin:auto}
+.ca-support-heading{display:flex;align-items:end;justify-content:space-between;gap:16px}
+.ca-support-heading h2{font-size:clamp(25px,3vw,34px);color:var(--support-green);margin:9px 0 7px}
+.ca-support-heading p{font-size:13px;margin:0;max-width:690px}
+.ca-support-heading .secondary{flex-shrink:0}
+.ca-support-layout{display:grid;grid-template-columns:minmax(235px,.78fr) minmax(0,1.65fr);gap:16px;min-height:480px}
+.ca-support-layout.ca-support-single{display:block;max-width:830px}
+.ca-support-threads,.ca-support-conversation{background:#fff;border:1px solid var(--support-border);border-radius:17px;overflow:hidden;box-shadow:0 7px 25px #285b4e09}
+.ca-support-threads-title{display:flex;gap:8px;align-items:center;padding:17px;font-weight:900;color:var(--support-green);border-bottom:1px solid var(--support-border);font-size:13px}
+.ca-support-threads>p{font-size:13px;padding:18px}
+.ca-support-thread-list{display:grid;align-content:start;max-height:650px;overflow-y:auto}
+.ca-support-thread{display:flex;align-items:start;gap:10px;padding:14px;text-align:left;border-bottom:1px solid #edf1ec;background:#fff}
+.ca-support-thread:hover,.ca-support-thread.active{background:#eef7ef}
+.ca-support-thread.active{box-shadow:inset 4px 0 #285b4e}
+.ca-support-thread-avatar,.ca-support-avatar{width:35px;height:35px;flex-shrink:0;border-radius:50%;background:#e5f0e8;color:#44715a;display:grid;place-items:center}
+.ca-support-thread-text{display:grid;gap:4px;min-width:0;flex:1}
+.ca-support-thread strong{font-size:12px;color:#2b5242;overflow-wrap:anywhere}
+.ca-support-thread small{color:#7b8c7e;font-size:11px}
+.ca-support-thread small.ca-support-preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-support-unread{display:grid;place-items:center;background:#285b4e;color:#fff;font-size:10px;font-weight:900;border-radius:20px;padding:4px 6px;min-width:23px}
+.ca-support-started{display:flex;gap:7px;align-items:center;background:#eff6ee;color:#4e795b;padding:12px;font-size:11px;font-weight:800}
+.ca-support-conversation{display:flex;flex-direction:column;min-height:460px}
+.ca-support-conversation-head{padding:16px 19px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--support-border)}
+.ca-support-conversation-head>div{display:grid;gap:4px}
+.ca-support-conversation-head strong{font-size:14px;color:var(--support-green)}
+.ca-support-conversation-head small{font-size:11px;color:#7c9183}
+.ca-support-messages{flex:1;display:flex;align-items:flex-start;flex-direction:column;gap:11px;padding:21px;background:linear-gradient(135deg,#f9fbf8,#f2f7f1);min-height:200px;max-height:420px;overflow-y:auto}
+.ca-support-bubble{background:#fff;border:1px solid #e1e9df;padding:12px 14px;border-radius:13px 13px 13px 4px;max-width:min(90%,560px);min-width:0;overflow-wrap:anywhere}
+.ca-support-bubble.own{margin-left:auto;background:#dceee3;border-color:#cee0d1;border-radius:13px 13px 4px 13px}
+.ca-support-message-author{font-weight:900;color:#43725e;font-size:11px}
+.ca-support-bubble p{white-space:pre-wrap;margin:6px 0;font-size:13px;line-height:1.55;color:#395a4b}
+.ca-support-bubble small{color:#7f9585;font-size:10px;display:block;text-align:right}
+.ca-support-composer{padding:18px;display:grid;gap:10px;border-top:1px solid var(--support-border)}
+.ca-support-composer label{font-weight:900;font-size:12px;color:#456654}
+.ca-support-composer textarea{display:block;width:100%;resize:vertical;min-height:96px;font:inherit;color:#345246;outline:0;border:1px solid #ceddd3;background:#fff;border-radius:10px;padding:12px;line-height:1.55}
+.ca-support-composer textarea:focus{border-color:#66987a;box-shadow:0 0 0 3px #9fcbac33}
+.ca-support-composer-bottom{display:flex;justify-content:space-between;gap:13px;align-items:center}
+.ca-support-composer-bottom small{font-size:10px;color:#7c8d80}
+.ca-support-composer-bottom .primary{font-size:12px;padding:11px 17px}
+.ca-support-composer-bottom .primary:disabled{opacity:.55;cursor:not-allowed}
+.ca-support-empty,.ca-support-empty-chat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:36px 20px;color:#6d8f7a;flex:1}
+.ca-support-empty h3,.ca-support-empty-chat strong{color:var(--support-green);margin:0}
+.ca-support-empty p,.ca-support-empty-chat p{max-width:340px;font-size:12px;margin:0}
+.ca-support-login{padding:34px;border-radius:20px;background:#f6f9f5;text-align:center;justify-items:center}
+.ca-support-loading{font-size:13px;color:#718778}
+.ca-support-error{background:#fff2ed;border:1px solid #e7bdb1;color:#854638;border-radius:10px;padding:12px;font-size:12px;margin:0}
+.ca-support-notice{display:flex;align-items:center;gap:8px;color:#3c7657;background:#ecf7ef;border:1px solid #cce4d1;border-radius:10px;padding:12px;font-size:12px;margin:0}
+.ca-support-privacy{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:#7d8b80;margin:0}
+.ca-support-privacy svg{flex-shrink:0}
+.ca-support-badge{display:inline-flex;align-items:center;justify-content:center;background:#b9644d;color:#fff;border-radius:15px;min-width:17px;padding:2px 5px;font-size:10px;font-weight:900;line-height:1.3}
+.ca-admin-contact{display:inline-flex;align-items:center;gap:7px;color:#285b4e;border:1px solid #a7c1b0;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800;background:#eef6ef;margin-top:7px}
+.ca-admin-contact:hover{background:#dcefe1}
+@media(max-width:800px){.ca-support-layout{grid-template-columns:1fr}.ca-support-thread-list{max-height:230px}.ca-support-heading{flex-wrap:wrap}.ca-support-heading .secondary{margin-left:auto}}
+@media(max-width:500px){.ca-support-heading .secondary{margin-left:0}.ca-support-conversation-head{padding:12px}.ca-support-messages{min-height:195px;padding:12px}.ca-support-composer{padding:12px}.ca-support-composer-bottom{flex-direction:column;align-items:stretch}.ca-support-composer-bottom .primary{width:100%}.ca-support-bubble{max-width:95%}}
+
+/* Indicador discreto de mensagens em menus */
+.desktop-nav button .ca-support-badge{margin-left:5px;vertical-align:middle}
+.bottom-nav button{position:relative}
+.bottom-nav button .ca-support-badge{position:absolute;top:-5px;left:calc(50% + 6px);font-size:9px;min-width:15px;padding:2px 4px;pointer-events:none}
+.ca-admin-toolbar nav button .ca-support-badge{margin-left:6px}
+@media(min-width:1001px) and (max-width:1250px){.desktop-nav{gap:11px}.desktop-nav button{font-size:12px}}
