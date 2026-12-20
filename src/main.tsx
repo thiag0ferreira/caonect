@@ -1,4 +1,4 @@
-import {useEffect,useState,type ReactNode} from 'react'
+import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Heart,Search,House,UserRound,ClipboardList,ArrowRight,ShieldCheck,Sparkles,X,Menu,PawPrint,MessageCircle,HeartHandshake} from 'lucide-react'
 import CommunityPets from './CommunityPets'
@@ -37,6 +37,8 @@ function App(){
  const [adminFocusMessages,setAdminFocusMessages]=useState(false)
  const [supportUnread,setSupportUnread]=useState(0)
  const [inboxRefresh,setInboxRefresh]=useState(0)
+ const [supportToast,setSupportToast]=useState<string|null>(null)
+ const notifySeen=useRef<{userId:string;lastId:number;initialized:boolean}>({userId:'',lastId:0,initialized:false})
  useEffect(()=>{
   if(!user||!supabase){setIsAdmin(false);return}
   let active=true
@@ -48,15 +50,42 @@ function App(){
  const userNav=user?[...nav,{name:'Mensagens' as Page,icon:<MessageCircle/>},{name:'Gestão' as Page,icon:<HeartHandshake/>}]:nav
  const appNav=isAdmin?[...userNav,{name:'Admin' as Page,icon:<ShieldCheck/>}]:userNav
  useEffect(()=>{
-  if(!user||!supabase){setSupportUnread(0);return}
+  if(!user||!supabase){
+   setSupportUnread(0);setSupportToast(null)
+   notifySeen.current={userId:'',lastId:0,initialized:false}
+   return
+  }
+  if(notifySeen.current.userId!==user.id){
+   notifySeen.current={userId:user.id,lastId:0,initialized:false}
+  }
   let live=true
   const client=supabase
-  const load=()=>client.rpc('caonect_support_unread_count').then(({data,error})=>{if(live&&!error)setSupportUnread(Math.max(0,Number(data)||0))})
-  void load()
-  const interval=window.setInterval(load,45000)
-  window.addEventListener('focus',load)
-  return()=>{live=false;window.clearInterval(interval);window.removeEventListener('focus',load)}
- },[user?.id,inboxRefresh])
+  const poll=async()=>{
+   const {data,error}=await client.rpc('caonect_support_notification_snapshot')
+   if(!live||error||!data)return
+   const unread=Math.max(0,Number(data.unread)||0)
+   const lastId=Math.max(0,Number(data.latest_id)||0)
+   setSupportUnread(unread)
+   const previous=notifySeen.current
+   if(!previous.initialized){
+    if(unread>0)setSupportToast(unread===1?'Você tem uma mensagem não lida no Cãonect.':'Você tem '+unread+' mensagens não lidas no Cãonect.')
+    notifySeen.current={userId:user.id,lastId,initialized:true}
+   }else if(lastId>previous.lastId&&unread>0){
+    const body=isAdmin?'Um usuário respondeu à sua conversa.':'A equipe Cãonect respondeu à sua mensagem.'
+    setSupportToast(body)
+    if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&document.hidden){
+     const alert=new Notification('Cãonect · Nova mensagem',{body,tag:'caonect-mensagem'})
+     alert.onclick=()=>{window.focus();setPage(isAdmin?'Admin':'Mensagens');alert.close()}
+    }
+    notifySeen.current={...previous,lastId}
+   }
+  }
+  void poll()
+  const interval=window.setInterval(()=>void poll(),20000)
+  const onFocus=()=>void poll()
+  window.addEventListener('focus',onFocus)
+  return()=>{live=false;window.clearInterval(interval);window.removeEventListener('focus',onFocus)}
+ },[user?.id,isAdmin,inboxRefresh])
  useEffect(()=>{
   const onBack=()=>setPage(pageFromUrl())
   window.addEventListener('popstate',onBack)
@@ -104,6 +133,12 @@ function App(){
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')} defaultMessages={adminFocusMessages}/>}
  </main>
+ {supportToast&&<div className="ca-message-toast" role="status" aria-live="polite">
+   <span className="ca-message-toast-icon"><MessageCircle size={19}/></span>
+   <span>{supportToast}</span>
+   <button type="button" className="ca-message-toast-open" onClick={()=>{setSupportToast(null);go(isAdmin?'Admin':'Mensagens',isAdmin?{adminMessages:true}:undefined)}}>Ver mensagem</button>
+   <button type="button" className="ca-message-toast-close" onClick={()=>setSupportToast(null)} aria-label="Dispensar aviso"><X size={17}/></button>
+  </div>}
  <FloatingSupport
    user={user}
    isAdmin={isAdmin}
