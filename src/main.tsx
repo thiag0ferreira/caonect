@@ -33,6 +33,7 @@ function App(){
  const [query,setQuery]=useState(''),[location,setLocation]=useState(''),[species,setSpecies]=useState('Todos'),[size,setSize]=useState('Todos'),[menu,setMenu]=useState(false)
  const user=useCurrentUser()
  const [isAdmin,setIsAdmin]=useState(false)
+ const [adminFocusMessages,setAdminFocusMessages]=useState(false)
  const [supportUnread,setSupportUnread]=useState(0)
  const [inboxRefresh,setInboxRefresh]=useState(0)
  useEffect(()=>{
@@ -60,7 +61,8 @@ function App(){
   window.addEventListener('popstate',onBack)
   return()=>window.removeEventListener('popstate',onBack)
  },[])
- const go=(p:Page)=>{
+ const go=(p:Page,options?:{adminMessages?:boolean})=>{
+  setAdminFocusMessages(Boolean(options?.adminMessages))
   if(p==='Perdidos'){
    const url=new URL(window.location.href)
    url.searchParams.delete('alert');url.searchParams.delete('pet');url.searchParams.set('pagina','perdidos-encontrados')
@@ -99,14 +101,14 @@ function App(){
  {page==='Perfil'&&<Portal onNavigate={go}/>}
  {page==='Mensagens'&&<div className="section page"><SupportCenter user={user} onLogin={()=>go('Perfil')} onUpdate={()=>setInboxRefresh(v=>v+1)}/></div>}
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
- {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
+ {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')} defaultMessages={adminFocusMessages}/>}
  </main>
  <FloatingSupport
    user={user}
    isAdmin={isAdmin}
    unread={supportUnread}
    onLogin={()=>go('Perfil')}
-   onAdmin={()=>go('Admin')}
+   onAdmin={()=>go('Admin',{adminMessages:true})}
    onUpdate={()=>setInboxRefresh(v=>v+1)}
  />
  <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span></footer>
