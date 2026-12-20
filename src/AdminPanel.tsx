@@ -1,12 +1,13 @@
 import {useEffect,useState,type FormEvent} from 'react'
 import type {User} from '@supabase/supabase-js'
 import {supabase} from './supabase'
-import {AlertTriangle,CheckCircle2,ClipboardCheck,Eye,Flag,LockKeyhole,PawPrint,RefreshCw,ShieldCheck,Users,X} from 'lucide-react'
+import {AlertTriangle,CheckCircle2,ClipboardCheck,Eye,Flag,LockKeyhole,PawPrint,RefreshCw,ShieldCheck,Users,MessageCircle,X} from 'lucide-react'
 import {lostFoundPhoto} from './lostFound'
 import AdminAnalytics from './AdminAnalytics'
+import SupportCenter from './SupportCenter'
 import './admin.css'
 
-type Section='analytics'|'reports'|'pets'|'alerts'|'users'|'audit'
+type Section='analytics'|'reports'|'pets'|'alerts'|'users'|'messages'|'audit'
 type Entity='report'|'pet'|'alert'
 type Action='approve'|'reject'|'hide'|'archive'|'reviewed'|'dismissed'
 type Counts={users:number;pets:number;pending_pets:number;pending_alerts:number;pending_reports:number;active_alerts:number}
@@ -42,6 +43,7 @@ const sections:{key:Section;label:string}[]=[
  {key:'pets',label:'Aprovação de animais'},
  {key:'alerts',label:'Perdidos e encontrados'},
  {key:'users',label:'Usuários'},
+ {key:'messages',label:'Mensagens'},
  {key:'audit',label:'Auditoria'}
 ]
 const validArray=(value:unknown):unknown[]=>Array.isArray(value)?value:[]
@@ -63,6 +65,8 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
  const [confirmedLegal,setConfirmedLegal]=useState(false)
  const [saving,setSaving]=useState(false)
  const [onlyPending,setOnlyPending]=useState(true)
+ const [contactTarget,setContactTarget]=useState<{id:string;name:string}|null>(null)
+ const [supportUnread,setSupportUnread]=useState(0)
 
  useEffect(()=>{
   if(!user||!supabase){setAccess('denied');setRows([]);setCounts(null);return}
@@ -81,7 +85,7 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
   setLoading(true);setError('')
   const client=supabase
   const dashboard=client.rpc('caonect_admin_dashboard')
-  const list=section==='analytics'
+  const list=section==='analytics'||section==='messages'
    ?Promise.resolve({data:[],error:null})
    :section==='audit'
     ?client.rpc('caonect_admin_audit',{p_limit:60})
@@ -95,8 +99,9 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
   return()=>{active=false}
  },[access,section,page,refresh])
 
- const select=(key:Section)=>{setSection(key);setPage(0);setRows([]);setOnlyPending(true);setError('');setNotice('')}
+ const select=(key:Section)=>{setSection(key);setPage(0);setRows([]);setOnlyPending(true);setError('');setNotice('');if(key==='messages')setContactTarget(null)}
  const refreshAll=()=>setRefresh(v=>v+1)
+ const startContact=(person:UserRow)=>{setContactTarget({id:person.id,name:person.display_name});setSection('messages');setPage(0);setRows([]);setError('');setNotice('')}
  const start=(entity:Entity,id:string,action:Action,label:string,category?:string,origin?:string)=>{
   setPending({entity,id,action,label,category,origin});setReason('');setConfirmedLegal(false);setNotice('');setError('')
  }
@@ -114,6 +119,12 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
   setPending(null);setReason('');refreshAll()
  }
  const count=(key:keyof Counts)=>counts?.[key]??'—'
+ useEffect(()=>{
+  if(access!=='granted'||!supabase){setSupportUnread(0);return}
+  let active=true
+  supabase.rpc('caonect_support_unread_count').then(({data,error})=>{if(active&&!error)setSupportUnread(Number(data)||0)})
+  return()=>{active=false}
+ },[access,refresh,section])
  const filtered=rows.filter(raw=>{
   if(section==='pets'&&onlyPending)return (raw as PetRow).review_status==='pending'
   if(section==='alerts'&&onlyPending)return (raw as AlertRow).moderation_status==='pending'
@@ -135,13 +146,13 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
      <article><Flag size={20}/><strong>{count('pending_reports')}</strong><span>Denúncias pendentes</span></article>
     </div>
     <div className="ca-admin-toolbar">
-     <nav aria-label="Seções administrativas">{sections.map(t=><button type="button" key={t.key} className={section===t.key?'active':''} onClick={()=>select(t.key)}>{t.label}</button>)}</nav>
+     <nav aria-label="Seções administrativas">{sections.map(t=><button type="button" key={t.key} className={section===t.key?'active':''} onClick={()=>select(t.key)}>{t.label}{t.key==='messages'&&supportUnread>0&&<span className="ca-support-badge">{supportUnread>99?'99+':supportUnread}</span>}</button>)}</nav>
      <button className="secondary" type="button" onClick={refreshAll} disabled={loading}><RefreshCw size={17}/> Atualizar</button>
     </div>
     {['pets','alerts','reports'].includes(section)&&<label className="ca-admin-filter"><input type="checkbox" checked={onlyPending} onChange={e=>setOnlyPending(e.target.checked)}/> Mostrar somente pendentes desta página</label>}
     {error&&<p className="ca-admin-error" role="alert">{error}</p>}
     {notice&&<p className="ca-admin-notice" role="status"><CheckCircle2 size={17}/>{notice}</p>}
-    {section==='analytics'?<AdminAnalytics refreshSignal={refresh}/>:
+    {section==='messages'?<SupportCenter user={user} admin targetId={contactTarget?.id} onUpdate={refreshAll}/>:section==='analytics'?<AdminAnalytics refreshSignal={refresh}/>:
     loading?<div className="ca-admin-state" role="status">Carregando registros…</div>:
      <div className="ca-admin-list">
       {filtered.length===0?<div className="ca-admin-state"><ClipboardCheck size={26}/><h3>Nenhum registro para exibir</h3><p>Altere o filtro ou consulte outra página de resultados.</p></div>:null}
@@ -193,7 +204,7 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
        <div className="ca-admin-media"><Users size={29}/></div>
        <div className="ca-admin-info"><div className="ca-admin-title"><strong>{p.display_name||'Usuário sem nome'}</strong><span className="ca-admin-badge">{p.role==='ngo'?'ONG':p.role==='protector'?'Protetor':'Adotante'}</span></div>
         <p>{p.city||'Cidade não informada'}{p.district?', '+p.district:''} · Desde {date(p.created_at)}</p>
-        <small>{p.pets_count} animais cadastrados · {p.alerts_count} alertas · ID: {p.id}</small>
+        <small>{p.pets_count} animais cadastrados · {p.alerts_count} alertas</small><div><button className="ca-admin-contact" type="button" onClick={()=>startContact(p)}><MessageCircle size={16}/> Contatar pelo Cãonect</button></div>
        </div>
       </article>)}
       {section==='audit'&&(filtered as AuditRow[]).map(a=><article className="ca-admin-item ca-admin-audit" key={a.id}>
@@ -203,8 +214,8 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
        </div>
       </article>)}
      </div>}
-    {section!=='audit'&&section!=='analytics'&&<div className="ca-admin-pagination"><button type="button" className="secondary" disabled={page===0||loading} onClick={()=>setPage(v=>v-1)}>Anterior</button><span>Página {page+1}</span><button type="button" className="secondary" disabled={loading||rows.length<30} onClick={()=>setPage(v=>v+1)}>Próxima</button></div>}
-    <div className="ca-admin-disclaimer"><LockKeyhole size={18}/><span>Somente dados necessários à moderação. O painel não fornece acesso a senhas, telefones, mensagens privadas ou coordenadas. Todas as decisões precisam de justificativa e ficam registradas no Supabase.</span></div>
+    {section!=='audit'&&section!=='analytics'&&section!=='messages'&&<div className="ca-admin-pagination"><button type="button" className="secondary" disabled={page===0||loading} onClick={()=>setPage(v=>v-1)}>Anterior</button><span>Página {page+1}</span><button type="button" className="secondary" disabled={loading||rows.length<30} onClick={()=>setPage(v=>v+1)}>Próxima</button></div>}
+    <div className="ca-admin-disclaimer"><LockKeyhole size={18}/><span>Somente dados necessários à moderação. O painel não revela senhas, telefones ou coordenadas. Mensagens oficiais são acessadas somente na Central de Relacionamento, com identificação do remetente e histórico no Supabase. As decisões de moderação ficam auditadas.</span></div>
    </>}
   {pending&&<div className="ca-admin-overlay" onClick={()=>!saving&&setPending(null)}><div className="ca-admin-dialog" role="dialog" aria-modal="true" aria-label="Confirmar decisão administrativa" onClick={e=>e.stopPropagation()}>
    <button type="button" className="ca-admin-close" aria-label="Fechar" disabled={saving} onClick={()=>setPending(null)}><X size={20}/></button>
