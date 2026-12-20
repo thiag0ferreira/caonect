@@ -31,6 +31,7 @@ export default function SupportCenter({user,admin=false,targetId=null,onLogin,on
  const [error,setError]=useState('')
  const [notice,setNotice]=useState('')
  const [tick,setTick]=useState(0)
+ const [browserAlerts,setBrowserAlerts]=useState<'unsupported'|NotificationPermission>(()=>typeof Notification==='undefined'?'unsupported':Notification.permission)
  const refresh=useCallback(()=>setTick(n=>n+1),[])
 
  useEffect(()=>{
@@ -94,6 +95,14 @@ export default function SupportCenter({user,admin=false,targetId=null,onLogin,on
   return()=>window.clearInterval(interval)
  },[user?.id])
 
+ const enableBrowserAlerts=async()=>{
+  if(typeof Notification==='undefined'){setNotice('Este navegador não oferece avisos de notificação.');return}
+  try{
+   const permission=await Notification.requestPermission()
+   setBrowserAlerts(permission)
+   setNotice(permission==='granted'?'Avisos do navegador ativados enquanto o Cãonect estiver aberto.':'Você poderá acompanhar mensagens pelo indicador do site.')
+  }catch{setNotice('Não foi possível ativar os avisos neste navegador.')}
+ }
  const choose=(item:Thread)=>{
   setRecipientId(item.recipient_id);setThreadId(item.id)
   setNotice('');setError('');setDraft('')
@@ -144,7 +153,10 @@ export default function SupportCenter({user,admin=false,targetId=null,onLogin,on
  return <section className={'ca-support'+(admin?' ca-support-admin':'')}>
   <div className="ca-support-heading">
    <div><span className="kicker"><ShieldCheck size={16}/> CANAL OFICIAL DO CÃONECT</span><h2>{admin?'Central de relacionamento':'Mensagens da equipe'}</h2><p>{admin?'Converse com usuários cadastrados e acompanhe atendimentos concluídos.':'Receba respostas da equipe, acompanhe seu histórico e inicie um novo atendimento quando precisar.'}</p></div>
-   <button className="secondary" type="button" onClick={refresh} aria-label="Atualizar mensagens"><RefreshCw size={16}/> Atualizar</button>
+   <div className="ca-support-heading-actions">
+    {!admin&&browserAlerts==='default'&&<button className="secondary" type="button" onClick={()=>void enableBrowserAlerts()}>Ativar avisos</button>}
+    <button className="secondary" type="button" onClick={refresh} aria-label="Atualizar mensagens"><RefreshCw size={16}/> Atualizar</button>
+   </div>
   </div>
   {error&&<p className="ca-support-error" role="alert">{error}</p>}
   {notice&&<p className="ca-support-notice" role="status"><CheckCircle2 size={16}/>{notice}</p>}
