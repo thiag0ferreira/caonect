@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState,type FormEvent} from 'react'
 import type {User} from '@supabase/supabase-js'
-import {ArrowRight,CheckCircle2,Inbox,LockKeyhole,MessageCircle,RefreshCw,Send,ShieldCheck,Users} from 'lucide-react'
+import {CheckCircle2,Inbox,LockKeyhole,MessageCircle,RefreshCw,Send,ShieldCheck,Users} from 'lucide-react'
 import {supabase} from './supabase'
 import './supportCenter.css'
 
