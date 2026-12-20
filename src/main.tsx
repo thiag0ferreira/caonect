@@ -7,6 +7,7 @@ import LostFound from './LostFound'
 import AdminPanel from './AdminPanel'
 import Partners from './Partners'
 import SupportCenter from './SupportCenter'
+import FloatingSupport from './FloatingSupport'
 import {supabase} from './supabase'
 import MatchCaonect from './MatchCaonect'
 import ActivityFeed from './ActivityFeed'
@@ -100,6 +101,14 @@ function App(){
  {page==='Gestão'&&<OrgManagement user={user} onLogin={()=>go('Perfil')}/>}
  {page==='Admin'&&<AdminPanel user={user} onLogin={()=>go('Perfil')}/>}
  </main>
+ <FloatingSupport
+   user={user}
+   isAdmin={isAdmin}
+   unread={supportUnread}
+   onLogin={()=>go('Perfil')}
+   onAdmin={()=>go('Admin')}
+   onUpdate={()=>setInboxRefresh(v=>v+1)}
+ />
  <footer><div className="footer-brand"><img src={import.meta.env.BASE_URL+'brand-logo.svg'} alt="Cão e gato do Cãonect"/><strong>Cãonect ♡</strong></div><span>Encontros que viram família · Adoção responsável</span></footer>
  <nav className="bottom-nav" style={{gridTemplateColumns:`repeat(${mobileNav.length},minmax(0,1fr))`}}>{mobileNav.map(n=><button className={page===n.name?'active':''} key={n.name} onClick={()=>go(n.name)}>{n.icon}{n.name==='Mensagens'&&supportUnread>0&&<span className="ca-support-badge">{supportUnread>99?'99+':supportUnread}</span>}<small>{n.name}</small></button>)}</nav>
  </div>
