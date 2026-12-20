@@ -5,16 +5,16 @@ Nova página pública disponível pelo menu desktop, menu móvel e rodapé: `htt
 ## Canais
 
 - Instagram: [@caonect](https://www.instagram.com/caonect/)
-- Destino de e-mail: **thiag0ferreira@hotmail.com**
+- Destino de e-mail: **caonect2026@gmail.com**
 - Formulário: nome, e-mail, assunto e mensagem (15 a 3000 caracteres). É apresentado aviso e checkbox de ciência do envio a terceiro.
-- Link alternativo: `mailto:thiag0ferreira@hotmail.com`.
+- Link alternativo: `mailto:caonect2026@gmail.com`.
 
 ## Como funciona o e-mail
 
-O envio do formulário usa a API gratuita FormSubmit: `https://formsubmit.co/ajax/thiag0ferreira@hotmail.com`.
-O serviço recebe o formulário e encaminha a mensagem para o Hotmail, após confirmação **uma única vez** do endereço destinatário.
+O envio do formulário usa a API gratuita FormSubmit: `https://formsubmit.co/ajax/caonect2026@gmail.com`.
+O serviço recebe o formulário e encaminha a mensagem para o Gmail, após confirmação **uma única vez** do endereço destinatário.
 
-**ATIVAÇÃO OBRIGATÓRIA:** depois de o primeiro formulário ser enviado, abra a caixa `thiag0ferreira@hotmail.com` (incluindo spam), localize o e-mail de ativação do FormSubmit e clique no link de confirmação. Sem essa etapa, **não há garantia de encaminhamento ao seu Hotmail**. O serviço pode reter temporariamente os envios aguardando a confirmação. Não registrar que a mensagem chegou ao Hotmail sem confirmação.
+**ATIVAÇÃO OBRIGATÓRIA:** depois de o primeiro formulário ser enviado, abra a caixa `caonect2026@gmail.com` (incluindo spam), localize o e-mail de ativação do FormSubmit e clique no link de confirmação. Sem essa etapa, **não há garantia de encaminhamento ao seu Gmail**. O serviço pode reter temporariamente os envios aguardando a confirmação. Não registrar que a mensagem chegou ao Gmail sem confirmação.
 
 O serviço publica documentação do processo: https://formsubmit.co/help
 
