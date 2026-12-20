@@ -5,9 +5,10 @@ import {AlertTriangle,CheckCircle2,ClipboardCheck,Eye,Flag,LockKeyhole,PawPrint,
 import {lostFoundPhoto} from './lostFound'
 import AdminAnalytics from './AdminAnalytics'
 import SupportCenter from './SupportCenter'
+import AdminPartners from './AdminPartners'
 import './admin.css'
 
-type Section='analytics'|'reports'|'pets'|'alerts'|'users'|'messages'|'audit'
+type Section='analytics'|'reports'|'pets'|'alerts'|'users'|'messages'|'partners'|'audit'
 type Entity='report'|'pet'|'alert'
 type Action='approve'|'reject'|'hide'|'archive'|'reviewed'|'dismissed'
 type Counts={users:number;pets:number;pending_pets:number;pending_alerts:number;pending_reports:number;active_alerts:number}
@@ -44,6 +45,7 @@ const sections:{key:Section;label:string}[]=[
  {key:'alerts',label:'Perdidos e encontrados'},
  {key:'users',label:'Usuários'},
  {key:'messages',label:'Mensagens'},
+ {key:'partners',label:'Parceiros'},
  {key:'audit',label:'Auditoria'}
 ]
 const validArray=(value:unknown):unknown[]=>Array.isArray(value)?value:[]
@@ -85,7 +87,7 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
   setLoading(true);setError('')
   const client=supabase
   const dashboard=client.rpc('caonect_admin_dashboard')
-  const list=section==='analytics'||section==='messages'
+  const list=section==='analytics'||section==='messages'||section==='partners'
    ?Promise.resolve({data:[],error:null})
    :section==='audit'
     ?client.rpc('caonect_admin_audit',{p_limit:60})
@@ -152,7 +154,7 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
     {['pets','alerts','reports'].includes(section)&&<label className="ca-admin-filter"><input type="checkbox" checked={onlyPending} onChange={e=>setOnlyPending(e.target.checked)}/> Mostrar somente pendentes desta página</label>}
     {error&&<p className="ca-admin-error" role="alert">{error}</p>}
     {notice&&<p className="ca-admin-notice" role="status"><CheckCircle2 size={17}/>{notice}</p>}
-    {section==='messages'?<SupportCenter user={user} admin targetId={contactTarget?.id} onUpdate={refreshAll}/>:section==='analytics'?<AdminAnalytics refreshSignal={refresh}/>:
+    {section==='partners'?<AdminPartners/>:section==='messages'?<SupportCenter user={user} admin targetId={contactTarget?.id} onUpdate={refreshAll}/>:section==='analytics'?<AdminAnalytics refreshSignal={refresh}/>:
     loading?<div className="ca-admin-state" role="status">Carregando registros…</div>:
      <div className="ca-admin-list">
       {filtered.length===0?<div className="ca-admin-state"><ClipboardCheck size={26}/><h3>Nenhum registro para exibir</h3><p>Altere o filtro ou consulte outra página de resultados.</p></div>:null}
@@ -214,7 +216,7 @@ export default function AdminPanel({user,onLogin}:{user:User|null;onLogin:()=>vo
        </div>
       </article>)}
      </div>}
-    {section!=='audit'&&section!=='analytics'&&section!=='messages'&&<div className="ca-admin-pagination"><button type="button" className="secondary" disabled={page===0||loading} onClick={()=>setPage(v=>v-1)}>Anterior</button><span>Página {page+1}</span><button type="button" className="secondary" disabled={loading||rows.length<30} onClick={()=>setPage(v=>v+1)}>Próxima</button></div>}
+    {section!=='audit'&&section!=='analytics'&&section!=='messages'&&section!=='partners'&&<div className="ca-admin-pagination"><button type="button" className="secondary" disabled={page===0||loading} onClick={()=>setPage(v=>v-1)}>Anterior</button><span>Página {page+1}</span><button type="button" className="secondary" disabled={loading||rows.length<30} onClick={()=>setPage(v=>v+1)}>Próxima</button></div>}
     <div className="ca-admin-disclaimer"><LockKeyhole size={18}/><span>Somente dados necessários à moderação. O painel não revela senhas, telefones ou coordenadas. Mensagens oficiais são acessadas somente na Central de Relacionamento, com identificação do remetente e histórico no Supabase. As decisões de moderação ficam auditadas.</span></div>
    </>}
   {pending&&<div className="ca-admin-overlay" onClick={()=>!saving&&setPending(null)}><div className="ca-admin-dialog" role="dialog" aria-modal="true" aria-label="Confirmar decisão administrativa" onClick={e=>e.stopPropagation()}>
