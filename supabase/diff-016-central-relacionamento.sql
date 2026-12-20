@@ -38,13 +38,14 @@ create or replace function public.caonect_support_send(
  p_recipient uuid, p_body text
 ) returns uuid
 language plpgsql security definer set search_path=''
-as $$
+as $func1$
 declare
  v_actor uuid := auth.uid();
  v_admin boolean;
  v_target uuid;
  v_thread uuid;
  v_kind text;
+ v_recent integer;
 begin
  if v_actor is null then
   raise exception 'Entre na sua conta para enviar mensagens.' using errcode='42501';
@@ -62,10 +63,9 @@ begin
  if not exists(select 1 from public.profiles where id=v_target) then
   raise exception 'Conta de destino não encontrada.';
  end if;
- -- Evita envio em massa acidental; não envia e-mails.
- if (select count(*) from public.caonect_support_messages
-     where sender_id=v_actor and created_at>now()-interval '10 minutes')
-    >= case when v_admin then 20 else 8 end then
+ select count(*)::int into v_recent from public.caonect_support_messages
+ where sender_id=v_actor and created_at > now()-interval '10 minutes';
+ if v_recent >= (case when v_admin then 20 else 8 end) then
   raise exception 'Limite temporário de mensagens atingido. Tente novamente mais tarde.';
  end if;
  insert into public.caonect_support_threads(recipient_id,created_by)
@@ -76,12 +76,12 @@ begin
  values(v_thread,v_actor,v_kind,btrim(p_body));
  update public.caonect_support_threads set updated_at=now() where id=v_thread;
  return v_thread;
-end; $$;
+end; $func1$;
 
 create or replace function public.caonect_support_unread_count()
 returns integer
 language plpgsql stable security definer set search_path=''
-as $$
+as $func2$
 declare v_actor uuid:=auth.uid();
 begin
  if v_actor is null then return 0; end if;
@@ -93,12 +93,12 @@ begin
          from public.caonect_support_messages m
          join public.caonect_support_threads t on t.id=m.thread_id
          where t.recipient_id=v_actor and m.sender_kind='admin' and m.read_at is null);
-end; $$;
+end; $func2$;
 
 create or replace function public.caonect_support_list()
 returns jsonb
 language plpgsql stable security definer set search_path=''
-as $$
+as $func3$
 declare v_actor uuid:=auth.uid(); v_admin boolean;
 begin
  if v_actor is null then
@@ -123,12 +123,12 @@ begin
    order by th.updated_at desc limit 100
   ) t
  ),'[]'::jsonb);
-end; $$;
+end; $func3$;
 
 create or replace function public.caonect_support_open(p_recipient uuid default null)
 returns jsonb
 language plpgsql security definer set search_path=''
-as $$
+as $func4$
 declare
  v_actor uuid:=auth.uid();
  v_admin boolean;
@@ -163,7 +163,7 @@ begin
   order by m.id desc limit 200
  ) q;
  return jsonb_build_object('recipient_id',v_target,'name',v_name,'messages',v_messages);
-end; $$;
+end; $func4$;
 
 revoke all on function public.caonect_support_send(uuid,text) from PUBLIC,anon,authenticated;
 revoke all on function public.caonect_support_unread_count() from PUBLIC,anon,authenticated;
